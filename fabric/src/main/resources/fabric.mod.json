@@ -12,13 +12,13 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "dev.nekotune.persistent_destruction.PersistentDestruction\$Fabric"
+            "${group}.persistent_destruction.PersistentDestruction\$Fabric"
         ],
         "client": [
-            "dev.nekotune.persistent_destruction.client.PersistentDestructionClient\$Fabric"
+            "${group}.persistent_destruction.client.PersistentDestructionClient\$Fabric"
         ],
         "modmenu": [
-            "dev.nekotune.persistent_destruction.client.ModMenuApiImpl"
+            "${group}.persistent_destruction.client.ModMenuApiImpl"
         ]
     },
     "accessWidener": "${mod_id}.accesswidener",

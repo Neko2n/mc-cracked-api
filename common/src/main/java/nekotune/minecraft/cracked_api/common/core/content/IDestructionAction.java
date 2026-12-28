@@ -74,21 +74,22 @@ public interface IDestructionAction {
      * @param blockPos  The block position being targeted
      * @param blockFace The targeted face of <code>blockPos</code>
      * @param actor     The entity to treat as the executor of the action, or null
-     *                  if no entity is responsible.
+     *                  if no entity is responsible
+     * @param level     The level this action would be taken in
      * @return Whether the given actor can execute this action at the given block
      *         position.
      */
     public boolean validate(final BlockPos blockPos, final Direction blockFace,
-            final @Nullable Entity actor);
+            final @Nullable Entity actor, final Level level);
 
     /**
-     * @return The number of ticks a player must wait between actions.
+     * @return The number of ticks a player must wait between actions
      * @see DestructionActionPayloadHandler
      */
     public int rateLimitTicks();
 
     /**
-     * @return How to handle when blocks break as a result of this action.
+     * @return How to handle when blocks break as a result of this action
      */
     public default IBlockBreakHandler blockBreakHandler() {
         return IBlockBreakHandler.DEFAULT;

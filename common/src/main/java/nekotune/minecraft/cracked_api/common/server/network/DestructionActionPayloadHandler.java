@@ -41,10 +41,10 @@ public class DestructionActionPayloadHandler implements PayloadHandler<Destructi
         if (!rateLimiter.tryConsume(now, action.rateLimitTicks()))
             return;
 
-        if (!action.validate(blockPos, blockFace, sender))
+        final ServerLevel level = sender.serverLevel();
+        if (!action.validate(blockPos, blockFace, sender, level))
             return;
 
-        final ServerLevel level = sender.serverLevel();
         final Collection<BlockDestructionData> destruction = action
                 .simulate(blockPos, blockFace, sender, level);
         final CrackedServerLevel_ crackedServerLevel = CrackedServerLevel_.get(level);

@@ -74,7 +74,8 @@ public final class CrackedModClient {
         final Minecraft mc = Minecraft.getInstance();
         final @Nullable ClientLevel level = mc.level;
         final @Nullable LocalPlayer player = mc.player;
-        if (level == null || player == null || !action.validate(blockPos, blockFace, player))
+        if (level == null || player == null
+                || !action.validate(blockPos, blockFace, player, level))
             return;
 
         // Rate limit

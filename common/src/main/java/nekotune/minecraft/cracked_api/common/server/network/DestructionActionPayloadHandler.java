@@ -13,6 +13,7 @@ import nekotune.minecraft.cracked_api.common.server.network.CrackedServerNetwork
 import nekotune.minecraft.cracked_api.common.server.service.IBlockDestructionService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 public class DestructionActionPayloadHandler implements PayloadHandler<DestructionActionPayload> {
@@ -43,10 +44,12 @@ public class DestructionActionPayloadHandler implements PayloadHandler<Destructi
         if (!action.validate(blockPos, blockFace, sender))
             return;
 
-        final Collection<BlockDestructionData> destruction = action.simulate(blockPos, blockFace, sender);
-        final CrackedServerLevel_ crackedServerLevel = CrackedServerLevel_.get(sender.serverLevel());
+        final ServerLevel level = sender.serverLevel();
+        final Collection<BlockDestructionData> destruction = action
+                .simulate(blockPos, blockFace, sender, level);
+        final CrackedServerLevel_ crackedServerLevel = CrackedServerLevel_.get(level);
         final IBlockDestructionService levelDestruction = crackedServerLevel.blockDestruction();
         levelDestruction.add(sender, destruction, action.blockBreakHandler());
-        action.post(blockPos, blockFace, sender, destruction);
+        action.post(blockPos, blockFace, sender, level, destruction);
     }
 }

@@ -86,14 +86,15 @@ public final class CrackedModClient {
             return;
         }
 
-        final Collection<BlockDestructionData> destruction = action.simulate(blockPos, blockFace, player);
+        final Collection<BlockDestructionData> destruction = action
+                .simulate(blockPos, blockFace, player, level);
         final int predictionSequence = predict(level, predictionHandler -> {
             destruction.forEach(d -> {
                 final float totalDamage = getBlockDestruction(d.pos()).damage() + d.damage();
                 final var added = new BlockDestructionData(d.pos(), totalDamage);
                 setBlockDestruction(added, predictionHandler);
             });
-            action.post(blockPos, blockFace, player, destruction);
+            action.post(blockPos, blockFace, player, level, destruction);
         });
         final var payload = new DestructionActionPayload(action, blockPos, blockFace, predictionSequence);
         Platform.get().network().sendToServer(payload);

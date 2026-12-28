@@ -18,6 +18,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 
 public interface IDestructionAction {
 
@@ -34,6 +36,7 @@ public interface IDestructionAction {
      * @param blockFace The targeted face of <code>blockPos</code>
      * @param actor     The entity to treat as the executor of the action, or null
      *                  if no entity is responsible
+     * @param blockData The accessor for data about blocks (a level)
      * @return The destruction to apply to the level, represented by a collection of
      *         destruction data objects
      * @apiNote This method should not affect external state. To use the results of
@@ -41,7 +44,8 @@ public interface IDestructionAction {
      *          {@link IDestructionAction#post}.
      */
     public Collection<BlockDestructionData> simulate(final BlockPos blockPos,
-            final Direction blockFace, final @Nullable Entity actor);
+            final Direction blockFace, final @Nullable Entity actor,
+            final BlockGetter blockData);
 
     /**
      * Runs on the results of the action after it is executed.
@@ -50,6 +54,7 @@ public interface IDestructionAction {
      * @param blockFace   The targeted face of <code>blockPos</code>
      * @param actor       The entity who executed the action, or null if
      *                    no entity is responsible
+     * @param level       The level this action was taken in
      * @param destruction The destruction caused by this action
      * @apiNote Use this method to play particles/sounds, or other effects which
      *          should be predicted when run on the client.
@@ -59,7 +64,8 @@ public interface IDestructionAction {
      *          {@link CrackedModClient}.
      */
     public void post(final BlockPos blockPos, final Direction blockFace,
-            final @Nullable Entity actor, final Collection<BlockDestructionData> destruction);
+            final @Nullable Entity actor, final Level level,
+            final Collection<BlockDestructionData> destruction);
 
     /**
      * Checks whether or not the destruction action may be executed by the given

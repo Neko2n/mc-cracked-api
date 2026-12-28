@@ -12,16 +12,12 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "${group}.persistent_destruction.PersistentDestruction\$Fabric"
+            "${group}.${mod_id}.CrackedMod\$Fabric"
         ],
         "client": [
-            "${group}.persistent_destruction.client.PersistentDestructionClient\$Fabric"
-        ],
-        "modmenu": [
-            "${group}.persistent_destruction.client.ModMenuApiImpl"
+            "${group}.${mod_id}.client.CrackedModClient\$Fabric"
         ]
     },
-    "accessWidener": "${mod_id}.accesswidener",
     "mixins": [
         "mixins/${mod_id}/minecraft.mixins.json",
         "mixins/${mod_id}/fabric.mixins.json"
@@ -29,12 +25,8 @@
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",
-        "forgeconfigapiport": ">=${forge_config_api_port_version}",
         "platform_api": ">=${platform_api_version}",
         "minecraft": "${minecraft_version}",
         "java": ">=${java_version}"
-    },
-    "suggests": {
-        "modmenu": ">=${modmenu_version}"
     }
 }

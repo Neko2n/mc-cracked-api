@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "${group}.${mod_id}.mixin.multimine",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "${group}.${mod_id}.mixin.multimine.MultiMineMixinPlugin",
+  "mixins": [
+    "common.MultiMineServerMixin"
+  ],
+  "client": [
+    "client.MultiMineClientMixin"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

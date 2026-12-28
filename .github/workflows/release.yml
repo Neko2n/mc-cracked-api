@@ -41,7 +41,7 @@ jobs:
         run: |
           # Only the main jars (skip -sources / -javadoc)
           gh release create "$GITHUB_REF_NAME" \
-            --title "Persistent Destruction API $VERSION" \
+            --title "Cracked API $VERSION" \
             --generate-notes \
             common/build/libs/*-"$VERSION".jar \
             fabric/build/libs/*-"$VERSION".jar \

@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "${group}.${mod_id}.mixin.minecraft",
+  "refmap": "${mod_id}.refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "common.PlayerChunkSenderMixin",
+    "common.ServerLevelMixin",
+    "common.ServerPlayerGameModeMixin"
+  ],
+  "client": [
+    "client.MinecraftMixin",
+    "client.LevelRendererAccessor",
+    "client.LevelRendererMixin",
+    "client.MultiPlayerGameModeAccessor",
+    "client.MultiPlayerGameModeMixin",
+    "client.ClientLevelAccessor",
+    "client.ClientLevelMixin"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

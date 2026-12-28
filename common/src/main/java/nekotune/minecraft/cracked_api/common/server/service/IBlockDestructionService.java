@@ -16,11 +16,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
-/**
- * The read-only interface for a persistent block destruction service.
- * 
- * @see IWriteableBlockDestructionService
- */
 public interface IBlockDestructionService {
 
     /**

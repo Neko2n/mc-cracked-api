@@ -33,6 +33,7 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 
 public final class PersistentDestructionClient {
@@ -64,15 +65,16 @@ public final class PersistentDestructionClient {
     /**
      * Executes a destruction action on the given block position.
      * 
-     * @param action The destruction action to execute
-     * @param pos    The position of the block to use the action on
+     * @param action    The destruction action to execute
+     * @param blockPos  The position of the block to use the action on
+     * @param blockFace The targeted face of <code>blockPos</code>
      */
     public static void localPlayerUseDestructionAction(final IDestructionAction action,
-            final BlockPos pos) {
+            final BlockPos blockPos, final Direction blockFace) {
         final Minecraft mc = Minecraft.getInstance();
         final @Nullable ClientLevel level = mc.level;
         final @Nullable LocalPlayer player = mc.player;
-        if (level == null || player == null || !action.validate(pos, player))
+        if (level == null || player == null || !action.validate(blockPos, blockFace, player))
             return;
 
         // Rate limit
@@ -84,15 +86,16 @@ public final class PersistentDestructionClient {
             return;
         }
 
-        final Collection<BlockDestructionData> destruction = action.simulate(pos, player);
+        final Collection<BlockDestructionData> destruction = action.simulate(blockPos, blockFace, player);
         final int predictionSequence = predict(level, predictionHandler -> {
             destruction.forEach(d -> {
                 final float totalDamage = getBlockDestruction(d.pos()).damage() + d.damage();
                 final var added = new BlockDestructionData(d.pos(), totalDamage);
                 setBlockDestruction(added, predictionHandler);
             });
+            action.post(blockPos, blockFace, player, destruction);
         });
-        final var payload = new DestructionActionPayload(action, pos, predictionSequence);
+        final var payload = new DestructionActionPayload(action, blockPos, blockFace, predictionSequence);
         Platform.get().network().sendToServer(payload);
     }
 

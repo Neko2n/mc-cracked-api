@@ -12,6 +12,7 @@ import nekotune.minecraft.persistent_destruction.common.server.extension.PDServe
 import nekotune.minecraft.persistent_destruction.common.server.network.PDServerNetworkHandler.PayloadHandler;
 import nekotune.minecraft.persistent_destruction.common.server.service.IBlockDestructionService;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 
 public class DestructionActionPayloadHandler implements PayloadHandler<DestructionActionPayload> {
@@ -20,16 +21,16 @@ public class DestructionActionPayloadHandler implements PayloadHandler<Destructi
 
     @Override
     public void accept(final DestructionActionPayload payload, final ServerPlayer sender) {
-        this.tryAction(payload.action(), payload.blockPos(), sender);
+        this.tryAction(payload.action(), payload.blockPos(), payload.blockFace(), sender);
 
-        // Acknowledge the client's block state prediction
+        // Acknowledge the client's block state predictions
         final int sequence = payload.predictionSequence();
         if (sequence >= 0)
             sender.connection.ackBlockChangesUpTo(sequence);
     }
 
     private void tryAction(final IDestructionAction action, final BlockPos blockPos,
-            final ServerPlayer sender) {
+            final Direction blockFace, final ServerPlayer sender) {
 
         // Rate limit
         final int now = sender.server.getTickCount();
@@ -39,11 +40,13 @@ public class DestructionActionPayloadHandler implements PayloadHandler<Destructi
         if (!rateLimiter.tryConsume(now, action.rateLimitTicks()))
             return;
 
-        final Collection<BlockDestructionData> destruction = action.simulate(blockPos, sender);
+        if (!action.validate(blockPos, blockFace, sender))
+            return;
+
+        final Collection<BlockDestructionData> destruction = action.simulate(blockPos, blockFace, sender);
         final PDServerLevel_ pdServerLevel = PDServerLevel_.get(sender.serverLevel());
         final IBlockDestructionService levelDestruction = pdServerLevel.blockDestruction();
-        if (action.validate(blockPos, sender)) {
-            levelDestruction.add(sender, destruction, action.blockBreakHandler());
-        }
+        levelDestruction.add(sender, destruction, action.blockBreakHandler());
+        action.post(blockPos, blockFace, sender, destruction);
     }
 }

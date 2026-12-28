@@ -6,6 +6,7 @@ import nekotune.minecraft.persistent_destruction.common.core.BlockDestructionDat
 import nekotune.minecraft.persistent_destruction.common.core.content.IDestructionAction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 /**
  * Library of useful helper methods for developers.
@@ -41,14 +42,15 @@ public final class PersistentDestructionClientAPI {
     /**
      * Executes a destruction action on the given block position.
      * 
-     * @param action The destruction action to execute
-     * @param pos The position of the block to use the action on
+     * @param action    The destruction action to execute
+     * @param blockPos  The position of the block to use the action on
+     * @param blockFace The targeted face of <code>blockPos</code>
      * @apiNote Shorthand for
      *          {@link PersistentDestructionClient#localPlayerUseDestructionAction}
      */
     public static void localPlayerUseDestructionAction(final IDestructionAction action,
-            final BlockPos pos) {
-        PersistentDestructionClient.localPlayerUseDestructionAction(action, pos);
+            final BlockPos blockPos, final Direction blockFace) {
+        PersistentDestructionClient.localPlayerUseDestructionAction(action, blockPos, blockFace);
     }
 
     /**

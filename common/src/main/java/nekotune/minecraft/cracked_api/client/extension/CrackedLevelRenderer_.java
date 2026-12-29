@@ -13,6 +13,7 @@ import nekotune.minecraft.cracked_api.mixin.ClassExtensionMixin;
 import nekotune.minecraft.cracked_api.mixin.minecraft.client.LevelRendererAccessor;
 import nekotune.minecraft.cracked_api.mixin.minecraft.client.LevelRendererMixin;
 import nekotune.minecraft.platform_api.api.Platform;
+import nekotune.minecraft.platform_api.common.core.IPlatformEvents.ChunkEvent;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
@@ -61,13 +62,13 @@ public final class CrackedLevelRenderer_ {
         this.levelRenderer = levelRenderer;
 
         // Clear rendered block cracks when the chunk they're in is unloaded
-        Platform.get().events().onChunkUnloadEvent().subscribe(payload -> {
+        Platform.get().events().subscribe((final ChunkEvent.Unloaded event) -> {
             if (!this.useCustomBlockDestructionRenderer()
-                    || !payload.level().isClientSide())
+                    || !event.level().isClientSide())
                 return;
             for (final long key : this.persistentBlockDestruction.keySet().toLongArray()) {
                 final BlockPos pos = BlockPos.of(key);
-                if (new ChunkPos(pos).equals(payload.chunk().getPos()))
+                if (new ChunkPos(pos).equals(event.chunk().getPos()))
                     this.clearRenderedBlockDestruction(pos);
             }
         });

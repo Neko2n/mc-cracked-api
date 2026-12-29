@@ -20,6 +20,7 @@ import nekotune.minecraft.cracked_api.mixin.minecraft.client.ClientLevelMixin;
 import nekotune.minecraft.cracked_api.mixin.minecraft.client.MinecraftMixin;
 import nekotune.minecraft.cracked_api.mixin.minecraft.client.MultiPlayerGameModeAccessor;
 import nekotune.minecraft.platform_api.api.Platform;
+import nekotune.minecraft.platform_api.common.core.IPlatformEvents.ChunkEvent;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -244,9 +245,9 @@ public final class CrackedModClient {
         CrackedClientNetworkHandler.registerPayloadHandlers();
 
         // Clear destruction data in chunks when they unload
-        Platform.get().events().onChunkUnloadEvent().subscribe(payload -> {
-            if (payload.level().isClientSide())
-                BLOCK_DESTRUCTION.remove(payload.chunk().getPos().toLong());
+        Platform.get().events().subscribe((final ChunkEvent.Unloaded event) -> {
+            if (event.level().isClientSide())
+                BLOCK_DESTRUCTION.remove(event.chunk().getPos().toLong());
         });
 
         MOD_LOADED.complete(null);

@@ -17,7 +17,7 @@ public final class CrackedConfig {
     private static volatile boolean defaultPersistentDestruction = false;
     private static volatile Function<ServerLevel, IBlockDestructionService> blockDestructionServiceFactory = IntegratedBlockDestructionService::new;
     private static volatile @Nullable String blockDestructionServiceOwner = null;
-    
+
     private static volatile int defaultRegenDelayTicks = 100;
     private static volatile float defaultRegenPerTick = 0.1f / SharedConstants.TICKS_PER_SECOND;
 
@@ -77,6 +77,9 @@ public final class CrackedConfig {
         final Function<ServerLevel, IBlockDestructionService> overridden = blockDestructionServiceFactory;
         blockDestructionServiceFactory = factory;
         blockDestructionServiceOwner = modId;
+
+        CrackedMod.LOG.info("Block destruction service set to {} by mod with ID {}",
+                factory.getClass().getName(), modId);
         return overridden;
     }
 

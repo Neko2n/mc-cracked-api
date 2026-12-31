@@ -90,16 +90,19 @@ public final class CrackedModClient {
 
         final Collection<BlockDestructionData> destruction = action
                 .simulate(blockPos, blockFace, player, level);
-        final int predictionSequence = predict(level, predictionHandler -> {
-            destruction.forEach(d -> {
-                final float totalDamage = getBlockDestruction(d.pos()).damage() + d.damage();
-                final var added = new BlockDestructionData(d.pos(), totalDamage);
-                setBlockDestruction(added, predictionHandler);
+        final boolean cancelled = !action.pre(blockPos, blockFace, player, level, destruction);
+        if (!cancelled) {
+            final int predictionSequence = predict(level, predictionHandler -> {
+                destruction.forEach(d -> {
+                    final float totalDamage = getBlockDestruction(d.pos()).damage() + d.damage();
+                    final var added = new BlockDestructionData(d.pos(), totalDamage);
+                    setBlockDestruction(added, predictionHandler);
+                });
+                action.post(blockPos, blockFace, player, level, destruction);
             });
-            action.post(blockPos, blockFace, player, level, destruction);
-        });
-        final var payload = new DestructionActionPayload(action, blockPos, blockFace, predictionSequence);
-        Platform.get().network().sendToServer(payload);
+            final var payload = new DestructionActionPayload(action, blockPos, blockFace, predictionSequence);
+            Platform.get().network().sendToServer(payload);
+        }
     }
 
     private static int predict(final ClientLevel level,

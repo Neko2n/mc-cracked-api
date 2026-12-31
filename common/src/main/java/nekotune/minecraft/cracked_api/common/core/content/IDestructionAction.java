@@ -39,13 +39,36 @@ public interface IDestructionAction {
      * @param blockData The accessor for data about blocks (a level)
      * @return The destruction to apply to the level, represented by a collection of
      *         destruction data objects
-     * @apiNote This method should not affect external state. To use the results of
+     * @apiNote This method should not mutate external state. To use the results of
      *          the action to manipulate external state, use
-     *          {@link IDestructionAction#post}.
+     *          {@link IDestructionAction#post} and {@link IDestructionAction#pre}.
      */
     public Collection<BlockDestructionData> simulate(final BlockPos blockPos,
             final Direction blockFace, final @Nullable Entity actor,
             final BlockGetter blockData);
+
+    /**
+     * Runs on the results of the action before it is executed.
+     * May mutate the results.
+     * 
+     * @param blockPos    The block position that was targeted
+     * @param blockFace   The targeted face of <code>blockPos</code>
+     * @param actor       The entity who executed the action, or null if
+     *                    no entity is responsible
+     * @param level       The level this action was taken in
+     * @param destruction The destruction caused by this action
+     * @return Whether the action succeeded or failed.
+     * @apiNote Use this method to play particles/sounds, or other effects which
+     *          should be predicted when run on the client.
+     * @apiNote This method is not for handling the persistent destruction itself,
+     *          which is handled internally by
+     *          {@link DestructionActionPayloadHandler} or
+     *          {@link CrackedModClient}.
+     * @apiNote Return false to cancel the action.
+     */
+    public boolean pre(final BlockPos blockPos,
+            final Direction blockFace, final @Nullable Entity actor,
+            final Level level, final Collection<BlockDestructionData> destruction);
 
     /**
      * Runs on the results of the action after it is executed.
@@ -78,6 +101,9 @@ public interface IDestructionAction {
      * @param level     The level this action would be taken in
      * @return Whether the given actor can execute this action at the given block
      *         position.
+     * @apiNote This method should never mutate external state. To fire events and
+     *          cancel destruction before it happens, use
+     *          {@link IDestructionAction#pre}.
      */
     public boolean validate(final BlockPos blockPos, final Direction blockFace,
             final @Nullable Entity actor, final Level level);

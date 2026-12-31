@@ -47,6 +47,9 @@ public class DestructionActionPayloadHandler implements PayloadHandler<Destructi
 
         final Collection<BlockDestructionData> destruction = action
                 .simulate(blockPos, blockFace, sender, level);
+        final boolean cancelled = !action.pre(blockPos, blockFace, sender, level, destruction);
+        if (cancelled)
+            return;
         final CrackedServerLevel_ crackedServerLevel = CrackedServerLevel_.get(level);
         final IBlockDestructionService levelDestruction = crackedServerLevel.blockDestruction();
         levelDestruction.add(sender, destruction, action.blockBreakHandler());
